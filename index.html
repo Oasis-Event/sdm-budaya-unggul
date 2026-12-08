@@ -144,7 +144,7 @@
 <section id="rankingsatker" class="hidden"><div class="eyebrow">DATA RANKING</div><h1>Data Ranking Satker</h1><p class="desc">Ranking personel berdasarkan pangkat dan nilai pada satker.</p><div class="panel"><div class="row"><select id="rankUnit"></select><select id="rankYear" onchange="renderRanking('rankUnit','rankSatRows')"><option>2026</option><option>2027</option></select><select id="rankSemester" onchange="renderRanking('rankUnit','rankSatRows')"><option value="1">Semester I</option><option value="2" selected>Semester II</option></select><button class="btn" onclick="renderRanking('rankUnit','rankSatRows')">Cari</button></div><div class="tablewrap"><table><thead><tr><th>RANK</th><th>NAMA LENGKAP</th><th>NRP</th><th>PANGKAT</th><th>JABATAN</th><th>NILAI</th></tr></thead><tbody id="rankSatRows"></tbody></table></div></div></section>
 <section id="rankingtrenggalek" class="hidden"><div class="eyebrow">DATA RANKING LOKAL</div><h1>Ranking Personel Polres Trenggalek</h1><p class="desc">Peringkat personel hanya dihitung dari nominatif Polres Trenggalek, termasuk Bag, Sat, Sie, dan Polsek jajaran.</p><div class="panel"><div class="ph"><h2>Filter ranking lokal</h2><div class="row"><select id="rankLocalCategory"><option value="akhir">Nilai Akhir</option><option value="jasmani">Jasmani</option><option value="rohani">Rohani</option><option value="psikologi">Psikologi</option><option value="kesehatan">Kesehatan</option><option value="jasmani">Jasmani</option><option value="sipk">SIPK</option><option value="akademik">Akademik</option></select><select id="rankLocalPeriod"><option>SMT II 2026</option><option>SMT I 2027</option></select><select id="rankLocalUnit"><option value="">Semua satuan Polres Trenggalek</option></select><button class="btn" onclick="renderLocalRanking()">Tampilkan</button></div></div><div class="tablewrap"><table><thead><tr><th>PERINGKAT</th><th>NAMA LENGKAP</th><th>NRP</th><th>PANGKAT</th><th>JABATAN</th><th>SATKER</th><th>NILAI</th></tr></thead><tbody id="rankLocalRows"></tbody></table></div><div class="footer">Ranking bersifat lokal Polres Trenggalek. Personel tanpa nilai pada kategori/periode yang dipilih tidak diberi peringkat.</div></div></section>
 
-<section id="importnilai" class="hidden"><div class="eyebrow">KHUSUS OPERATOR UTAMA</div><h1>Import Nilai Personel</h1><p class="desc">Impor nilai komponen penilaian secara massal menggunakan template Excel. Data yang diimpor akan masuk ke periode yang dipilih dan dapat dipantau melalui Monitoring Data Penilaian.</p><div class="panel"><div class="ph"><h2>1. Unduh Template</h2><span class="pill blue">Excel .xlsx</span></div><p class="tiny">Isi NRP, Tahun, Semester, lalu masukkan nilai pada komponen yang akan diimpor. Nama personel akan dicocokkan otomatis dari Daftar Nominatif.</p><button class="btn" onclick="downloadAssessmentImportTemplate()">⬇ Unduh Template Import Nilai</button></div><div class="panel"><div class="ph"><h2>2. Unggah File Nilai</h2></div><div class="grid" style="grid-template-columns:repeat(2,minmax(180px,1fr))"><div class="field"><label>FILE EXCEL</label><input type="file" id="assessmentImportFile" accept=".xlsx,.xls,.csv"></div><div class="field"><label>PERIODE DEFAULT (JIKA KOLOM KOSONG)</label><div class="row"><select id="assessmentImportSemester"><option value="1">Semester I</option><option value="2" selected>Semester II</option></select><input id="assessmentImportYear" type="number" value="2026" min="2020" max="2100"></div></div></div><div class="row" style="margin-top:10px"><button class="btn" onclick="previewAssessmentImport()">Periksa Data Import</button><button class="btn light" onclick="clearAssessmentImport()">Reset</button></div><div id="assessmentImportPreview" class="tiny" style="margin-top:14px">Belum ada file yang diperiksa.</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="assessmentImportSave" onclick="saveAssessmentImport()" disabled>Simpan Nilai ke Supabase</button></div></div><div class="panel"><b>Ketentuan Import</b><ul class="tiny"><li>NRP wajib terdaftar pada Daftar Nominatif Personel.</li><li>Nilai harus berada pada rentang 0–100.</li><li>Kolom nilai boleh dikosongkan jika komponen tersebut tidak diimpor.</li><li>Data lama pada komponen yang tidak diisi akan dipertahankan.</li><li>Import tidak menghapus data Catpers dan tidak mengubah rumus bobot.</li><li>Nilai Akhir dihitung sesuai Form Rumus Penilaian; komponen kosong tidak dianggap nol.</li><li>Setiap perubahan ditampilkan dan harus disetujui sebelum disimpan.</li></ul></div></section>
+<section id="importnilai" class="hidden"><div class="eyebrow">KHUSUS OPERATOR UTAMA</div><h1>Import Nilai Personel</h1><p class="desc">Impor nilai komponen penilaian secara massal menggunakan template Excel. Data yang diimpor akan masuk ke periode yang dipilih dan dapat dipantau melalui Monitoring Data Penilaian.</p><div class="panel"><div class="ph"><h2>1. Unduh Template</h2><span class="pill blue">Excel .xlsx</span></div><p class="tiny">Isi NRP, Tahun, Semester, lalu masukkan nilai pada komponen yang akan diimpor. Nama personel akan dicocokkan otomatis dari Daftar Nominatif.</p><button class="btn" onclick="downloadAssessmentImportTemplate()">⬇ Unduh Template Import Nilai</button></div><div class="panel"><div class="ph"><h2>2. Unggah File Nilai</h2></div><div class="grid" style="grid-template-columns:repeat(2,minmax(180px,1fr))"><div class="field"><label>FILE EXCEL</label><input type="file" id="assessmentImportFile" accept=".xlsx,.xls,.csv" onchange="resetAssessmentImportPreview()"></div><div class="field"><label>PERIODE DEFAULT (JIKA KOLOM KOSONG)</label><div class="row"><select id="assessmentImportSemester" onchange="resetAssessmentImportPreview()"><option value="1">Semester I</option><option value="2" selected>Semester II</option></select><input id="assessmentImportYear" type="number" value="2026" min="2020" max="2100" onchange="resetAssessmentImportPreview()"></div></div></div><div class="row" style="margin-top:10px"><button class="btn" onclick="previewAssessmentImport()">Periksa Data Import</button><button class="btn light" onclick="clearAssessmentImport()">Reset</button></div><div id="assessmentImportPreview" class="tiny" style="margin-top:14px">Belum ada file yang diperiksa.</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="assessmentImportSave" onclick="saveAssessmentImport()" disabled>Simpan Nilai ke Supabase</button></div></div><div class="panel"><b>Ketentuan Import</b><ul class="tiny"><li>NRP wajib terdaftar pada Daftar Nominatif Personel.</li><li>Nilai harus berada pada rentang 0–100.</li><li>Kolom nilai boleh dikosongkan jika komponen tersebut tidak diimpor.</li><li>Data lama pada komponen yang tidak diisi akan dipertahankan.</li><li>Import tidak menghapus data Catpers dan tidak mengubah rumus bobot.</li><li>Nilai Akhir dihitung sesuai Form Rumus Penilaian; komponen kosong tidak dianggap nol.</li><li>Setiap perubahan ditampilkan dan harus disetujui sebelum disimpan.</li></ul></div></section>
 
 <section id="monitoringdata" class="hidden"><div class="eyebrow">MONITORING & LAPORAN</div><h1>Monitoring Data Penilaian</h1><p class="desc">Rekap data penilaian personel dengan susunan kolom mengikuti file Monitoring Data Penilaian 13 Komponen.</p><div class="panel"><div class="ph"><h2>Filter data monitoring</h2><div class="row"><select id="monitorSemester" onchange="monitorPage=1;renderMonitoringData()"><option value="1">Semester I</option><option value="2" selected>Semester II</option></select><input id="monitorYear" type="number" value="2026" style="width:105px" onchange="monitorPage=1;renderMonitoringData()"><select id="monitorUnit" onchange="monitorPage=1;renderMonitoringData()"><option value="">Semua satuan</option></select><input id="monitorSearch" class="search" placeholder="Cari NRP / nama / jabatan" oninput="monitorPage=1;renderMonitoringData()"></div></div><div class="row" style="margin-bottom:13px"><button class="btn" onclick="exportMonitoringExcel()">⬇ Unduh Excel</button><button class="btn light" onclick="printMonitoring()">🖨 Cetak / Simpan PDF</button><span class="tiny" id="monitorCount"></span><div class="row monitor-pagination"><label class="muted">Tampilkan</label><select id="monitorPageSize" onchange="monitorPage=1;renderMonitoringData()"><option selected>5</option><option>10</option><option>20</option><option>30</option><option>50</option><option>100</option></select><span class="muted">data</span></div></div><div class="tablewrap"><table id="monitoringTable"><thead><tr><th>NO</th><th>NRP</th><th>NAMA LENGKAP</th><th>PANGKAT</th><th>JABATAN</th><th>SATKER</th><th>SEMESTER</th><th>TAHUN</th><th>JASMANI</th><th>ROHANI</th><th>PSIKOLOGI</th><th>KESEHATAN</th><th>CATATAN PERSONIL</th><th>SIPK</th><th>AKADEMIK</th><th>NILAI AKHIR</th><th>AKSI</th></tr></thead><tbody id="monitorDataRows"></tbody></table></div><div class="pager"><span class="tiny" id="monitorPageInfo"></span><div class="row"><button class="btn light" onclick="changeMonitorPage(-1)">Sebelumnya</button><span id="monitorPageNum" class="tiny"></span><button class="btn light" onclick="changeMonitorPage(1)">Berikutnya</button></div></div><div class="footer">Laporan cetak/PDF menampilkan logo Tri Brata pada kop laporan. Excel digunakan untuk pengolahan data lebih lanjut.</div></div></section>
 <section id="bobot" class="hidden adminonly"><div class="eyebrow">MONITORING · ADMIN UTAMA</div><h1>Form Rumus Penilaian</h1><p class="desc">Atur persentase bobot komponen untuk perhitungan Nilai Akhir. Perubahan hanya dapat dilakukan oleh Admin Utama.</p><div class="panel"><div class="ph"><h2>Pengaturan Bobot Nilai Akhir</h2><span class="pill blue">Total harus 100%</span></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
@@ -1117,10 +1117,12 @@ function downloadAssessmentImportTemplate(){
  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:18},{wch:30},{wch:12},{wch:18},...Array(6).fill({wch:14})];
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Import Nilai');XLSX.writeFile(wb,'Template_Import_Nilai_Personel.xlsx');
 }
-function clearAssessmentImport(){assessmentImportRows=[];assessmentImportErrors=[];if($('assessmentImportFile'))$('assessmentImportFile').value='';$('assessmentImportPreview').textContent='Belum ada file yang diperiksa.';$('assessmentImportSave').disabled=true}
+function resetAssessmentImportPreview(){assessmentImportRows=[];assessmentImportErrors=[];$('assessmentImportPreview').textContent='File/periode berubah. Silakan klik Periksa Data Import kembali.';$('assessmentImportSave').disabled=true}
+function clearAssessmentImport(){resetAssessmentImportPreview();if($('assessmentImportFile'))$('assessmentImportFile').value='';$('assessmentImportPreview').textContent='Belum ada file yang diperiksa.';}
 function importHeaderKey(v){return String(v??'').toLowerCase().trim().replace(/[_.-]+/g,' ').replace(/\s+/g,' ')}
 function previewAssessmentImport(){
  if(!canImportValues()){alert('Akses khusus Operator Utama dan Admin Utama.');return}
+ assessmentImportRows=[];assessmentImportErrors=[];$('assessmentImportSave').disabled=true;
  const f=$('assessmentImportFile')?.files?.[0];if(!f){alert('Pilih file Excel terlebih dahulu.');return}
  if(typeof XLSX==='undefined'){alert('Library Excel belum termuat.');return}
  const reader=new FileReader();reader.onload=e=>{
@@ -1165,38 +1167,65 @@ function previewAssessmentImport(){
 async function saveAssessmentImport(){
  if(!canImportValues()){alert('Akses khusus Operator Utama dan Admin Utama.');return}
  if(!assessmentImportRows.length){alert('Periksa file import terlebih dahulu.');return}
- const btn=$('assessmentImportSave');btn.disabled=true;btn.textContent='Memeriksa data lama…';
+ const btn=$('assessmentImportSave'),originalRows=assessmentImportRows.slice();
+ btn.disabled=true;btn.textContent='Memeriksa data lama…';
  try{
-  // Ambil versi terbaru dari server agar data yang berubah sejak preview tidak tertimpa tanpa diketahui.
-  const nrps=[...new Set(assessmentImportRows.map(x=>x.nrp))];
-  const years=[...new Set(assessmentImportRows.map(x=>x.tahun))];
-  const semesters=[...new Set(assessmentImportRows.map(x=>x.semester))];
-  const result=await sb.from('penilaian').select('nrp,nama,tahun,semester,nilai_akhir,catatan').in('nrp',nrps).in('tahun',years).in('semester',semesters);
-  if(result.error)throw result.error;
-  const latest=new Map((result.data||[]).map(a=>[String(a.nrp)+'|'+Number(a.tahun)+'|'+Number(a.semester),a]));
-  const changes=[];
-  const payload=assessmentImportRows.map(row=>{
-   const old=latest.get(row.nrp+'|'+row.tahun+'|'+row.semester)||{};
-   let prev={};try{prev=old.catatan?JSON.parse(old.catatan):{}}catch(_){prev={catatan_teks:old.catatan}}
-   const detail={...prev};
-   const diff=[];
-   Object.entries(row.scores).forEach(([k,v])=>{const before=prev[k]??null;if(before===null||Number(before)!==v)diff.push(`${k.toUpperCase()}: ${before===null?'(kosong)':before} → ${v}`);detail[k]=v});
-   if(!diff.length)return null;
+  // Ambil data terbaru per kelompok kecil agar URL Supabase tidak terlalu panjang.
+  const latest=new Map(),nrps=[...new Set(originalRows.map(x=>String(x.nrp)))];
+  const years=[...new Set(originalRows.map(x=>Number(x.tahun)))];
+  const semesters=[...new Set(originalRows.map(x=>Number(x.semester)))];
+  for(let i=0;i<nrps.length;i+=80){
+   const batch=nrps.slice(i,i+80);
+   const result=await sb.from('penilaian')
+    .select('nrp,nama,tahun,semester,nilai_akhir,catatan')
+    .in('nrp',batch).in('tahun',years).in('semester',semesters);
+   if(result.error)throw result.error;
+   (result.data||[]).forEach(a=>latest.set(String(a.nrp)+'|'+Number(a.tahun)+'|'+Number(a.semester),a));
+  }
+  const changes=[],payload=[];
+  originalRows.forEach(row=>{
+   const old=latest.get(String(row.nrp)+'|'+Number(row.tahun)+'|'+Number(row.semester))||{};
+   let prev={};
+   if(old.catatan&&typeof old.catatan==='object'&&!Array.isArray(old.catatan))prev={...old.catatan};
+   else if(old.catatan){
+    try{const parsed=JSON.parse(old.catatan);prev=parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed:{catatan_teks:String(old.catatan)}}
+    catch(_){prev={catatan_teks:String(old.catatan)}}
+   }
+   const detail={...prev},diff=[];
+   Object.entries(row.scores).forEach(([k,v])=>{
+    const before=prev[k]??null;
+    if(before===null||Number(before)!==Number(v))diff.push(`${k.toUpperCase()}: ${before===null?'(kosong)':before} → ${v}`);
+    detail[k]=v;
+   });
+   if(!diff.length)return;
    detail.status_penilaian='Tersimpan';detail.tanggal_import=new Date().toISOString();detail.import_oleh=current.id;
    const calculated=calculateFinalScore({...detail,nrp:row.nrp,tahun:row.tahun,semester:row.semester});
    changes.push({nrp:row.nrp,nama:row.nama,period:`SMT ${row.semester} ${row.tahun}`,diff});
-   return {nrp:row.nrp,nama:row.nama,tahun:row.tahun,semester:row.semester,nilai_akhir:calculated??old.nilai_akhir??null,catatan:JSON.stringify(detail),input_oleh:current.id};
-  }).filter(Boolean);
-  if(!payload.length){alert('Tidak ada perubahan nilai. Database tidak disentuh.');return}
+   payload.push({
+    nrp:row.nrp,nama:row.nama||old.nama||'',tahun:Number(row.tahun),semester:Number(row.semester),
+    nilai_akhir:calculated??old.nilai_akhir??null,catatan:JSON.stringify(detail),input_oleh:current.id
+   });
+  });
+  if(!payload.length){
+   alert('Tidak ada komponen nilai yang berbeda dari data tersimpan. Database tidak disentuh.');
+   return;
+  }
   const sample=changes.slice(0,12).map(x=>`${x.nama} (${x.nrp}) · ${x.period}: ${x.diff.join('; ')}`).join('\n');
   const more=changes.length>12?`\n… dan ${changes.length-12} personel lainnya.`:'';
-  if(!confirm(`KONFIRMASI PERUBAHAN DATA\n\n${payload.length} record akan diperbarui. Komponen kosong dan komponen lain akan dipertahankan. Nilai kesehatan tidak direset.\n\n${sample}${more}\n\nSetujui penyimpanan perubahan ini?`))return;
+  if(!confirm(`KONFIRMASI PERUBAHAN DATA\n\n${payload.length} record memiliki perubahan. Komponen kosong dan komponen lain akan dipertahankan. Data Catpers tidak diubah.\n\n${sample}${more}\n\nSetujui penyimpanan perubahan ini?`))return;
   btn.textContent='Menyimpan…';
-  const saved=await sb.from('penilaian').upsert(payload,{onConflict:'nrp,tahun,semester'});
-  if(saved.error)throw saved.error;
-  await loadCloudData();renderAll();clearAssessmentImport();alert(`${payload.length} record berhasil diperbarui. Komponen yang tidak diisi tetap dipertahankan. Silakan periksa Monitoring Data Penilaian.`);
- }catch(err){console.error(err);alert('Import tidak diselesaikan: '+(err.message||'Kesalahan Supabase'))}
- finally{btn.disabled=!assessmentImportRows.length;btn.textContent='Simpan Nilai ke Supabase'}
+  // Simpan dalam batch agar permintaan tidak melewati batas ukuran request.
+  for(let i=0;i<payload.length;i+=80){
+   const saved=await sb.from('penilaian').upsert(payload.slice(i,i+80),{onConflict:'nrp,tahun,semester'});
+   if(saved.error)throw saved.error;
+  }
+  await loadCloudData();renderAll();clearAssessmentImport();
+  alert(`${payload.length} record berhasil diperbarui. Komponen yang tidak diisi tetap dipertahankan. Periksa kembali Monitoring Data Penilaian.`);
+ }catch(err){
+  console.error(err);alert('Import tidak diselesaikan: '+(err.message||'Kesalahan Supabase'));
+ }finally{
+  btn.disabled=!assessmentImportRows.length;btn.textContent='Simpan Nilai ke Supabase';
+ }
 }
 function checkMovePerson(){
  let nrp=norm($('moveSearchNrp')?.value),p=roster.get(nrp);
