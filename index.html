@@ -215,21 +215,43 @@ async function fetchAllCatpers() {
   }
   return allRows;
 }
+async function fetchAllPenilaianRows() {
+  // Supabase membatasi jumlah baris per respons. Ambil seluruh penilaian
+  // per halaman agar data di atas 1.000 baris tidak terpotong.
+  const pageSize = 1000;
+  const allRows = [];
+  for (let from = 0; ; from += pageSize) {
+    const result = await sb.from('penilaian')
+      .select('id,nrp,nama,tahun,semester,nilai_akhir,catatan')
+      .order('nrp', { ascending: true })
+      .order('tahun', { ascending: true })
+      .order('semester', { ascending: true })
+      .range(from, from + pageSize - 1);
+    if (result.error) return { data: null, error: result.error };
+    const page = result.data || [];
+    allRows.push(...page);
+    if (page.length < pageSize) break;
+  }
+  return { data: allRows, error: null };
+}
+
 async function loadCloudData() {
-  // Data demo bawaan tidak dipakai sebagai sumber data produksi.
-  roster.clear(); components.length = 0; catpersRecords.length = 0; moveHistory.length = 0;
+  // Data lokal yang sedang tampil dipertahankan sampai seluruh permintaan berhasil.
   const [people, assessments, cats, moves, mappings] = await Promise.all([
     sb.from('personel').select('nrp,nama,pangkat,jabatan,tmt,satker,aktif').order('nama'),
-    sb.from('penilaian').select('id,nrp,nama,tahun,semester,nilai_akhir,catatan'),
+    fetchAllPenilaianRows(),
     fetchAllCatpers(),
     sb.from('mutasi').select('nrp,nama,pangkat,jabatan,jabatan_tujuan,dari,ke,tanggal_mutasi'),
     sb.from('satker_mapping').select('satker_induk,satker_asli,aktif').eq('aktif', true)
   ]);
   const pRows = await sbError(people, 'Memuat nominatif');
-  const aRows = await sbError(assessments, 'Memuat penilaian');
+  const aRows = await sbError(assessments, 'Memuat seluruh penilaian');
   const cRows = await sbError(cats, 'Memuat Catpers');
   const mRows = await sbError(moves, 'Memuat mutasi');
   const mapRows = await sbError(mappings, 'Memuat pemetaan Satker');
+
+  // Ganti state hanya setelah semua data berhasil diambil.
+  roster.clear(); components.length = 0; catpersRecords.length = 0; moveHistory.length = 0;
   satkerMappings = mapRows || [];
   satkerMappingLoaded = true;
   (pRows || []).forEach(p => addRoster({nrp:p.nrp,nama:p.nama,pangkat:p.pangkat,jabatan:p.jabatan,tmt:p.tmt,satker:p.satker,aktif:p.aktif}));
@@ -1161,13 +1183,14 @@ function previewAssessmentImport(){
    assessmentImportRows=valid;assessmentImportErrors=errors;
    const period=[...new Set(valid.map(x=>'SMT '+x.semester+' '+x.tahun))].join(', ')||'—';
    $('assessmentImportPreview').innerHTML=`<b>${valid.length} baris siap diperiksa.</b> ${errors.length} baris dilewati/bermasalah.<div class="tiny">Header ditemukan pada baris ${headerIndex+1}. Periode: ${esc(period)}. Kolom kosong tidak akan menimpa nilai lama.${skipLegacyHealth?' Nilai Kesehatan dilewati karena seluruh nilainya 0 pada file monitoring lama.':''}</div>${errors.length?'<ul>'+errors.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}<div class="tiny" style="margin-top:8px;color:#187a55">Data belum disimpan. Sistem akan menggabungkan komponen yang diisi dengan data lama.</div>`;
-   $('assessmentImportSave').disabled=!valid.length;
+   $('assessmentImportSave').disabled=(!valid.length||errors.length>0);
   }catch(err){console.error(err);assessmentImportRows=[];$('assessmentImportSave').disabled=true;$('assessmentImportPreview').textContent='File tidak dapat dibaca: '+err.message;alert('File tidak dapat dibaca: '+err.message)}
  };reader.readAsArrayBuffer(f);
 }
 async function saveAssessmentImport(){
  if(!canImportValues()){alert('Akses khusus Operator Utama dan Admin Utama.');return}
  if(!assessmentImportRows.length){alert('Periksa file import terlebih dahulu.');return}
+  if(assessmentImportErrors.length){alert('Masih ada baris yang bermasalah. Perbaiki file dan lakukan Periksa Data Import kembali sebelum menyimpan.');return}
  const btn=$('assessmentImportSave'),originalRows=assessmentImportRows.slice();
  btn.disabled=true;btn.textContent='Memeriksa data lama…';
  try{
@@ -1224,7 +1247,7 @@ async function saveAssessmentImport(){
  }catch(err){
   console.error(err);alert('Import tidak diselesaikan: '+(err.message||'Kesalahan Supabase'));
  }finally{
-  btn.disabled=!assessmentImportRows.length;btn.textContent='Simpan Nilai ke Supabase';
+  btn.disabled=(!assessmentImportRows.length||assessmentImportErrors.length>0);btn.textContent='Simpan Nilai ke Supabase';
  }
 }
 function checkMovePerson(){
