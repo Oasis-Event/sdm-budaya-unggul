@@ -75,7 +75,7 @@
 <div class="nav adminonly" data-page="akun"><i>♧</i>Akun Jajaran</div>
 <div class="nav" data-page="mutasi"><i>⇄</i><span>Mutasi & Riwayat</span><span id="mutationNavBadge" class="nav-notif hidden" title="Pengajuan mutasi menunggu persetujuan">0</span></div>
 <div class="nav" data-page="arsip"><i>◷</i>Arsip Semester</div></aside>
-<main class="main"><header class="top"><strong>SDM BUDAYA UNGGUL / POLRES TRENGGALEK</strong><div class="topright"><span id="userBadge">Admin</span><button class="btn danger" onclick="logout()">Logout</button></div></header><div class="wrap">
+<main class="main"><header class="top"><strong>SDM BUDAYA UNGGUL / POLRES TRENGGALEK</strong><div class="topright"><span id="userBadge">Admin</span><button class="btn light" onclick="openOwnPasswordMenu()">🔑 Ganti Password</button><button class="btn danger" onclick="logout()">Logout</button></div></header><div class="wrap">
 <section id="dash">
 <div class="dashboard-hero"><div><div class="eyebrow">PUSAT KENDALI DATA SDM</div><h1>Dashboard SDM Budaya Unggul</h1><p>Ringkasan pekerjaan operator, progres penilaian, dan kondisi data personel Polres Trenggalek.</p></div><div class="dashboard-period"><span>PERIODE AKTIF</span><b id="periodLabel">SMT II 2026</b><small id="dashboardToday">—</small></div></div>
 <div class="grid dashboard-stats" id="stats"></div>
@@ -527,6 +527,74 @@ window.addEventListener('pagehide',()=>{
   // sessionStorage mempertahankan autentikasi pada refresh tab yang sama.
   stopSessionGuards();if(presenceRefreshTimer)clearInterval(presenceRefreshTimer);
 });
+
+
+function openOwnPasswordMenu(){
+  if(!current || !supabaseSession?.user?.id){
+    alert('Sesi akun tidak ditemukan. Silakan login kembali.');
+    return;
+  }
+  openModal('Ganti Password Akun', `
+    <div class="panel" style="padding:12px;margin-bottom:12px">
+      <b>${esc(current.name||current.username||'Operator')}</b>
+      <div class="tiny">${esc(current.unit||'Satuan tidak tersedia')} · ${esc(current.role||'Operator')}</div>
+    </div>
+    <p class="tiny">Buat password baru yang mudah Anda ingat dan tidak digunakan bersama pengguna lain.</p>
+    <div class="field">
+      <label>PASSWORD BARU</label>
+      <div class="password-wrap">
+        <input id="ownNewPassword" type="password" autocomplete="new-password" placeholder="Minimal 10 karakter">
+        <button type="button" class="password-toggle" onclick="toggleOwnPasswordField('ownNewPassword',this)" aria-label="Tampilkan password">👁</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>ULANGI PASSWORD BARU</label>
+      <div class="password-wrap">
+        <input id="ownConfirmPassword" type="password" autocomplete="new-password" placeholder="Ketik ulang password baru">
+        <button type="button" class="password-toggle" onclick="toggleOwnPasswordField('ownConfirmPassword',this)" aria-label="Tampilkan password">👁</button>
+      </div>
+    </div>
+    <p class="tiny">Gunakan minimal 10 karakter yang memuat huruf besar, huruf kecil, angka, dan simbol.</p>
+    <div id="ownPasswordMessage" class="tiny" role="status" style="margin:8px 0;color:#b42318"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn light" onclick="closeModal()">Batal</button>
+      <button class="btn" id="ownPasswordSave" onclick="saveOwnPassword()">Simpan Password Baru</button>
+    </div>
+  `);
+}
+function toggleOwnPasswordField(id,button){
+  const field=$(id);
+  if(!field)return;
+  const visible=field.type==='password';
+  field.type=visible?'text':'password';
+  button.textContent=visible?'🙈':'👁';
+  button.setAttribute('aria-label',visible?'Sembunyikan password':'Tampilkan password');
+}
+async function saveOwnPassword(){
+  const newPassword=$('ownNewPassword')?.value||'';
+  const confirmPassword=$('ownConfirmPassword')?.value||'';
+  const message=$('ownPasswordMessage');
+  const button=$('ownPasswordSave');
+  const showError=(text)=>{if(message){message.style.color='#b42318';message.textContent=text}};
+  if(!newPassword||!confirmPassword){showError('Silakan isi kedua kolom password.');return;}
+  if(newPassword.length<10||!/[A-Z]/.test(newPassword)||!/[a-z]/.test(newPassword)||!/[0-9]/.test(newPassword)||!/[^A-Za-z0-9]/.test(newPassword)){
+    showError('Password minimal 10 karakter dan harus memuat huruf besar, huruf kecil, angka, serta simbol.');return;
+  }
+  if(newPassword!==confirmPassword){showError('Konfirmasi password belum sama.');return;}
+  if(!supabaseSession?.user?.id||!current){showError('Sesi login berakhir. Silakan login kembali.');return;}
+  if(button){button.disabled=true;button.textContent='Menyimpan…';}
+  try{
+    const {data,error}=await sb.auth.updateUser({password:newPassword});
+    if(error)throw error;
+    if(data?.user&&supabaseSession)supabaseSession.user=data.user;
+    if(message){message.style.color='#067647';message.textContent='Password berhasil diperbarui.';}
+    if(button){button.textContent='Berhasil';}
+    setTimeout(()=>{closeModal();alert('Password akun Anda berhasil diganti. Gunakan password baru pada login berikutnya.');},450);
+  }catch(error){
+    showError(error?.message||'Password gagal diperbarui. Silakan coba kembali.');
+    if(button){button.disabled=false;button.textContent='Simpan Password Baru';}
+  }
+}
 
 function toggleLoginPasswordVisibility(){
   const input=$('loginPass'),button=$('toggleLoginPassword');
