@@ -51,7 +51,7 @@
 @media(max-width:1000px){.dashboard-columns{grid-template-columns:1fr}}@media(max-width:650px){.dashboard-hero{align-items:flex-start;flex-direction:column;padding:19px}.dashboard-period{width:100%}.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.unit-progress-row{grid-template-columns:90px 1fr 38px}.progress-meta{font-size:9px}}
 .nav-notif{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:12px;background:#d92d20;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}.nav-notif.hidden{display:none!important}.academic-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.academic-checks label{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;font-size:13px}.academic-checks input{width:auto!important;margin:0!important;accent-color:var(--blue)}.academic-checks strong{margin-left:auto;color:var(--navy)}.password-wrap{display:flex;align-items:center;position:relative}.password-wrap input{width:100%;padding-right:46px}.password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;cursor:pointer;padding:7px;color:#52657b;font-size:17px;line-height:1}.password-toggle:focus-visible{outline:2px solid var(--blue);border-radius:6px}</style></head><body>
 <div id="loginScreen" class="loginwrap"><div class="login"><div class="logos"><img id="lPolri"><img id="lJatim"><img id="lSdm"></div><h1>SDM BUDAYA UNGGUL</h1><p>POLRES TRENGGALEK · SISTEM REKAP TERINTEGRASI</p>
-<div class="field"><label>USERNAME</label><input id="loginUser" autocomplete="username" name="username" placeholder="Masukkan username"></div><div class="field"><label>PASSWORD</label><div class="password-wrap"><input id="loginPass" type="password" autocomplete="current-password" name="password" placeholder="Masukkan password"><button type="button" class="password-toggle" id="toggleLoginPassword" onclick="toggleLoginPasswordVisibility()" aria-label="Tampilkan password" title="Tampilkan password">👁</button></div></div><button class="btn block" onclick="login()">MASUK APLIKASI</button>
+<form id="loginForm" onsubmit="event.preventDefault();login()" autocomplete="on"><div class="field"><label for="loginUser">USERNAME</label><input id="loginUser" type="text" autocomplete="username" name="username" placeholder="Masukkan username"></div><div class="field"><label for="loginPass">PASSWORD</label><div class="password-wrap"><input id="loginPass" type="password" autocomplete="current-password" name="password" placeholder="Masukkan password"><button type="button" class="password-toggle" id="toggleLoginPassword" onclick="toggleLoginPasswordVisibility()" aria-label="Tampilkan password" title="Tampilkan password">👁</button></div></div><div style="display:flex;align-items:center;gap:8px;margin:2px 0 13px;font-size:11px;color:#52657b"><input id="rememberUsername" type="checkbox" style="width:auto;margin:0;accent-color:#ed8b35"><label for="rememberUsername" style="cursor:pointer">Ingat username di perangkat ini</label></div><button class="btn block" type="submit" id="loginSubmit">MASUK APLIKASI</button></form>
 <div class="hint"><b>Akun diberikan oleh Admin Utama.</b><br>Username dan password diterbitkan oleh Admin Utama. Tidak tersedia pendaftaran akun mandiri.</div><div id="loginError" style="color:#b33;font-size:11px;margin-top:9px"></div></div></div>
 <div id="appScreen" class="layout hidden"><aside class="side"><div class="logos"><img id="sPolri"><img id="sJatim"><img id="sSdm"></div><div class="brand">SDM BUDAYA UNGGUL<small>POLRES TRENGGALEK</small></div>
 <div class="navlabel">MENU UTAMA</div>
@@ -540,7 +540,7 @@ function toggleLoginPasswordVisibility(){
 async function login(){
   if(loginInProgress) return;
   loginInProgress=true;
-  const loginButton=document.querySelector('#loginScreen button[onclick="login()"]');
+  const loginButton=$('loginSubmit');
   if(loginButton){loginButton.disabled=true;loginButton.textContent='MEMERIKSA…'}
   const u=$('loginUser').value.trim(), p=$('loginPass').value;
   $('loginError').textContent='Memeriksa akun…';
@@ -550,6 +550,9 @@ async function login(){
     const {data,error}=await sb.auth.signInWithPassword({email:loginEmail,password:p});
     if(error) throw error;
     supabaseSession=data.session;
+    // Hanya username yang disimpan bila pengguna memilih; password diserahkan ke Password Manager browser.
+    if($('rememberUsername')?.checked) localStorage.setItem('sdm_budaya_unggul_saved_username',u);
+    else localStorage.removeItem('sdm_budaya_unggul_saved_username');
     current=await loadProfile(data.user);
     await registerDeviceSession();
     await loadCloudData();
@@ -1495,4 +1498,12 @@ loadData=async function(){await _loadDataMutationBase();await loadMutationReques
 const _goMutationBase=go;
 go=function(id){_goMutationBase(id);if(id==='mutasi')loadMutationRequests()};
 
-</script></body></html>
+</script><script>
+(function initRememberUsername(){
+  try {
+    const saved=localStorage.getItem('sdm_budaya_unggul_saved_username');
+    if(saved){document.getElementById('loginUser').value=saved;document.getElementById('rememberUsername').checked=true;}
+  } catch(e) { /* Penyimpanan lokal mungkin dibatasi browser; login tetap dapat digunakan. */ }
+})();
+</script>
+</body></html>
